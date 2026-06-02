@@ -1,0 +1,42 @@
+replicaCount: 2
+
+image:
+  repository: harshajain/frontend
+  tag: latest
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+  hosts:
+    - host: qtgem.com
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: www.qtgem.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+probes:
+  readiness:
+    path: /
+    port: 3000
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 2
+  liveness:
+    path: /
+    port: 3000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3

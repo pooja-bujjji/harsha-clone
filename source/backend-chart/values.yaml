@@ -1,0 +1,41 @@
+replicaCount: 2
+
+image:
+  repository: harshajain/backend
+  tag: latest
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 3000
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+  hosts:
+    - host: backend.qtgem.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+env:
+  mongoHost: mongo-service
+  mongoPort: "27017"
+  corsOrigin: "https://qtgem.com,https://www.qtgem.com,http://frontend-ci:3000,http://localhost:3000"
+
+secret:
+  appSecrets:
+    jwtSecret: c3VwZXJfc2VjcmV0X2tleQ==
+  mongoSecrets:
+    # Set createSecret to true if mongo-secret doesn't exist in cluster
+    # Set to false if using MongoDB chart which creates its own secret
+    createSecret: false
+    usernameKey: root-username
+    passwordKey: root-password
+    authDbKey: mongo-auth-db
+    # Only needed if createSecret is true
+    username: YWRtaW4=        # base64 for "admin"
+    password: cGFzc3dvcmQ=    # base64 for "password"
+    authDb: bWFpbl9kYgo=      # base64 for "main_db"
